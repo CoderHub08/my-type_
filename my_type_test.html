@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Your Type? — 20 Question Test</title>
+<style>
+:root{--bg:#100e19;--panel:#1d192b;--ink:#f6f0ff;--muted:#bcb2cf;--accent:#c4a5ff;--line:#39304d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#302344,#100e19 55%);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
+main{max-width:760px;margin:auto}.card{background:#1d192bf2;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 60px #0005}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:8px 0 12px}.eyebrow{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.76rem;font-weight:700}
+p{color:var(--muted)}.progress{height:7px;background:#39304d;border-radius:20px;overflow:hidden;margin:20px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.q{padding:20px 0;border-top:1px solid var(--line)}.q h3{font-size:1.05rem;margin:0 0 12px}.opts{display:grid;gap:9px}
+label.opt{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:13px;cursor:pointer;color:var(--ink);background:#171422}
+label.opt:has(input:checked){border-color:var(--accent);background:#302442}
+input{accent-color:#c4a5ff;margin-top:5px}
+button{border:0;border-radius:13px;padding:13px 18px;font-weight:700;font-size:1rem;cursor:pointer;background:var(--accent);color:#211632}
+button.secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.hidden{display:none}
+.result{border:1px solid var(--accent);border-radius:17px;padding:20px;margin-top:20px;background:#2a2039}
+.result h2{margin:4px 0 8px;font-size:1.8rem}.tag{display:inline-block;color:#211632;background:var(--accent);border-radius:99px;padding:4px 10px;font-size:.78rem;font-weight:800}
+small{color:var(--muted)}footer{margin:18px 4px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main><section class="card" id="quiz">
+<div class="eyebrow">20 questions · just for fun</div>
+<h1>What's your type?</h1>
+<p>Choose the option that appeals to you most in each situation. Pick honestly — there are no right or wrong answers. At the end, you'll get a type profile.</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="questions"></div>
+<div class="actions"><button id="submit">Reveal my result ✦</button><button class="secondary" id="reset">Reset</button></div>
+<p id="error" class="hidden" style="color:#ffb8c5">Answer all 20 questions to reveal your result.</p>
+<div id="result" class="result hidden" aria-live="polite"></div>
+</section><footer>For fun, not a scientific personality assessment. Healthy relationships always include respect, trust and boundaries.</footer></main>
+<script>
+const qs = [
+["At a party, who catches your attention?","The quietly observant person","The funny one making everyone laugh","The confident, outgoing one","The thoughtful person having a deep conversation"],
+["Your ideal conversation is…","A calm talk that gets surprisingly deep","Playful banter and ridiculous jokes","An exciting debate about anything","A gentle check-in about how the day went"],
+["Which quality stands out first?","Emotional awareness","A great sense of humour","Confidence and initiative","Kindness and patience"],
+["Someone remembers…","A tiny detail you mentioned weeks ago","An inside joke only you two understand","A goal you said you wanted to achieve","Something that makes your day easier"],
+["Choose a weekend plan.","A quiet café and a long conversation","A spontaneous adventure with laughs","Trying something new and exciting","A relaxed day with a thoughtful plan"],
+["Which energy appeals to you?","Reserved but warm once comfortable","Playful and full of mischief","Bold and self-assured","Steady and reassuring"],
+["When there's a misunderstanding, you'd value someone who…","Listens carefully and understands both sides","Lightens the tension without dismissing it","Speaks honestly and directly","Owns their part and works things out"],
+["What's a particularly lovely gesture?","Remembering something meaningful to you","Sending a meme that is exactly your humour","Encouraging you to try something new","Showing up when they said they would"],
+["Pick a fictional-character vibe.","The mysterious softie","The charming troublemaker","The fearless leader","The dependable sweetheart"],
+["What makes someone interesting over time?","Their inner world and thoughtful perspective","Their humour and spontaneity","Their ambition and curiosity","Their consistency and compassion"],
+["Your favourite kind of compliment?","“I feel understood when I talk to you.”","“You make ordinary days fun.”","“I admire how you go after your goals.”","“I feel comfortable being myself around you.”"],
+["Which texting style do you prefer?","Meaningful messages, even if less frequent","Random funny updates throughout the day","Direct messages with clear plans","Consistent check-ins without pressure"],
+["Choose a shared activity.","Reading, music or discussing ideas","Games, jokes or a silly challenge","Learning a skill or exploring somewhere","Cooking, crafting or helping each other"],
+["What would make you feel most appreciated?","Someone notices how you feel","Someone remembers what makes you laugh","Someone respects your independence and goals","Someone follows through on promises"],
+["Which contrast is most appealing?","Looks reserved, has a warm heart","Acts silly, can be thoughtful","Seems bold, is considerate","Is calm, has a playful side"],
+["How should someone handle your busy days?","Give you space but listen when you're ready","Send something funny to cheer you up","Support your plans and motivate you","Offer help without taking over"],
+["Which trait matters most in a disagreement?","Empathy","A sense of humour used kindly","Honesty","Accountability"],
+["Pick the atmosphere you like most.","Rainy evening and a thoughtful playlist","Bright day full of laughter","City lights and exciting plans","Cosy evening with familiar comforts"],
+["What kind of connection sounds best?","Slow-building trust and understanding","A friendship full of playful chemistry","Two people inspiring each other","A peaceful bond built on reliability"],
+["Your biggest green flag?","They listen and respect your feelings","They make you laugh while respecting you","They are confident without being controlling","They are dependable and respect boundaries"]
+];
+const types=[
+{name:"The Quiet Depth",tag:"thoughtful · observant · emotionally aware",desc:"You’re drawn to people with an interesting inner world. You value meaningful conversations, subtle kindness and feeling genuinely understood. A little mystery can be intriguing, but emotional openness matters too."},
+{name:"The Playful Spark",tag:"funny · spontaneous · warm",desc:"You’re drawn to lively connections, teasing that stays kind and someone who can turn an ordinary moment into a memorable one. Humour matters, especially when it comes with genuine care."},
+{name:"The Confident Explorer",tag:"bold · curious · independent",desc:"You admire people with initiative, curiosity and their own goals. You like a connection that encourages growth and new experiences, while still leaving room for mutual respect and independence."},
+{name:"The Gentle Constant",tag:"kind · steady · dependable",desc:"You value consistency, patience and thoughtful actions. You’re drawn to people who communicate clearly, keep their word and make it easy to be yourself without pressure."}
+];
+const root=document.getElementById("questions"),bar=document.getElementById("bar");
+qs.forEach((q,i)=>{let d=document.createElement("section");d.className="q";d.innerHTML=`<h3>${i+1}. ${q[0]}</h3><div class="opts">${q.slice(1).map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join("")}</div>`;root.appendChild(d)});
+function update(){let n=qs.filter((_,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;bar.style.width=(n/20*100)+"%"}
+root.addEventListener("change",update);
+document.getElementById("submit").onclick=()=>{let scores=[0,0,0,0],missing=[];qs.forEach((_,i)=>{let a=document.querySelector(`input[name=q${i}]:checked`);if(!a)missing.push(i+1);else scores[+a.value]++});let err=document.getElementById("error"),out=document.getElementById("result");if(missing.length){err.classList.remove("hidden");out.classList.add("hidden");document.querySelector(`input[name=q${missing[0]}]`).focus();return}err.classList.add("hidden");let max=Math.max(...scores),winners=scores.map((s,i)=>s===max?i:-1).filter(i=>i>=0);let t=types[winners[0]];out.innerHTML=`<span class="tag">YOUR RESULT</span><h2>${winners.length>1?"A Blend of Types":t.name}</h2><p><b>${winners.length>1?winners.map(i=>types[i].name).join(" + "):t.tag}</b></p><p>${winners.length>1?"Your answers are evenly split between these styles. "+winners.map(i=>types[i].desc).join(" "):t.desc}</p><p><b>Your score breakdown</b><br>${types.map((x,i)=>`${x.name}: ${scores[i]}/20`).join("<br>")}</p><small>This result reflects the options you picked in this fun quiz — it isn't a fixed label.</small><div class="actions"><button onclick="window.print()">Save / Print result</button><button class="secondary" onclick="location.reload()">Retake test</button></div>`;out.classList.remove("hidden");out.scrollIntoView({behavior:"smooth"})};
+document.getElementById("reset").onclick=()=>location.reload();
+</script></body></html>
